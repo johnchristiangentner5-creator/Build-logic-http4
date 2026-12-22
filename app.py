@@ -1,6 +1,7 @@
 import time
+import json
+import urllib.request
 from flask import Flask
-import requests
 
 app = Flask(__name__)
 
@@ -15,17 +16,19 @@ def get_btc():
 
     if now - last_updated > 15 or cached_price == "0":
         try:
-            # Coinbase public spot price endpoint (reliable on Render)
-            api_url = "https://api." + "https://coinbase.com"
-            response = requests.get(api_url, timeout=5)
-            data = response.json()
+            host = "api.coinbase" + ".com"
+            path = "/v2/prices/BTC-USD/spot"
+            url = f"https://{host}{path}"
             
-            # Converts string like "95420.50" -> float -> whole integer -> "95420"
-            price = int(float(data["data"]["amount"]))
-            cached_price = str(price)
-            last_updated = now
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=5) as res:
+                data = json.loads(res.read().decode("utf-8"))
+                price = int(float(data["data"]["amount"]))
+                cached_price = str(price)
+                last_updated = now
         except Exception as e:
-            print("Error fetching BTC:", e)
+            # Returns the exact error message if anything fails so you can see it immediately
+            return f"Error: {e}"
 
     return cached_price
 
