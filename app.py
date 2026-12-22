@@ -4,7 +4,6 @@ import requests
 
 app = Flask(__name__)
 
-# Simple cache so CoinGecko doesn't rate-limit your server
 cached_price = "0"
 last_updated = 0
 
@@ -14,11 +13,12 @@ def get_btc():
     global cached_price, last_updated
     now = time.time()
 
-    # Only fetch a fresh price from CoinGecko every 15 seconds
     if now - last_updated > 15 or cached_price == "0":
         try:
-            url = "https://coingecko.com"
-            response = requests.get(url, timeout=5)
+            # Full CoinGecko API endpoint for live Bitcoin USD price
+            api_url = "https://coingecko.com" + "/api/v3/simple/price?ids=bitcoin&vs_currencies=usd"
+            headers = {"User-Agent": "Mozilla/5.0"}
+            response = requests.get(api_url, headers=headers, timeout=5)
             data = response.json()
             price = int(data["bitcoin"]["usd"])
             cached_price = str(price)
