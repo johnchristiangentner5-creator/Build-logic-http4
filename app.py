@@ -15,12 +15,13 @@ def get_btc():
 
     if now - last_updated > 15 or cached_price == "0":
         try:
-            # Full CoinGecko API endpoint for live Bitcoin USD price
-            api_url = "https://coingecko.com" + "/api/v3/simple/price?ids=bitcoin&vs_currencies=usd"
-            headers = {"User-Agent": "Mozilla/5.0"}
-            response = requests.get(api_url, headers=headers, timeout=5)
+            # Coinbase public spot price endpoint (reliable on Render)
+            api_url = "https://api." + "https://coinbase.com"
+            response = requests.get(api_url, timeout=5)
             data = response.json()
-            price = int(data["bitcoin"]["usd"])
+            
+            # Converts string like "95420.50" -> float -> whole integer -> "95420"
+            price = int(float(data["data"]["amount"]))
             cached_price = str(price)
             last_updated = now
         except Exception as e:
