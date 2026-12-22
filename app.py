@@ -1,7 +1,7 @@
 import time
 import json
 import urllib.request
-from flask import Flask
+from flask import Flask, jsonify
 
 app = Flask(__name__)
 
@@ -27,7 +27,8 @@ def get_btc():
                 cached_price = int(float(data["data"]["amount"]))
                 last_updated = now
         except Exception as e:
-            return f"Error: {e}"
+            if cached_price == 0:
+                return jsonify({"value": "00000000", "error": str(e)})
 
     # Convert exact price into a 24-bit binary string (3 bytes of 8 bits)
     full_24bit = format(cached_price, '024b')
@@ -43,7 +44,7 @@ def get_btc():
     response_packet = packets[packet_index]
     packet_index = (packet_index + 1) % 3
 
-    return response_packet
+    return jsonify({"value": response_packet})
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=10000)
